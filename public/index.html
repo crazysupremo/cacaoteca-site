@@ -236,7 +236,8 @@ details{margin-top:8px}summary{cursor:pointer;font-size:13px;font-weight:600;min
       <label>E-mail<input type="email" id="aEm" autocomplete="username"></label>
       <label>Senha<input type="password" id="aPw" autocomplete="current-password"></label>
       <label id="aPw2L" hidden>Repetir a senha<input type="password" id="aPw2" autocomplete="new-password"></label>
-      <button class="btn bd" id="aGo">Entrar</button></form>
+      <button class="btn bd" id="aGo">Entrar</button>
+      <button type="button" class="sb" id="aSwitch">Tenho um código de convite</button></form>
     <div id="aBody" hidden>
       <nav class="tabs" id="aTabs"><button data-t="tP" class="on">Doces e preços</button><button data-t="tC">Contato</button><button data-t="tS">Assinantes</button><button data-t="tA">Conta</button></nav>
       <div id="tP">
@@ -247,6 +248,7 @@ details{margin-top:8px}summary{cursor:pointer;font-size:13px;font-weight:600;min
       <div id="tS" hidden><section><h3>Assinantes da newsletter</h3><p class="hint" id="subN">—</p><div class="chk" style="margin:0 0 10px"><button class="sb" id="subCopy">Copiar e-mails</button></div><div id="subL" style="max-height:320px;overflow:auto;font-size:14px"></div></section></div>
       <div id="tA" hidden>
         <section><h3>Mudar a senha</h3><form id="aPwF" class="g"><label>Senha atual<input type="password" id="aCur" autocomplete="current-password"></label><label>Senha nova (mínimo 8)<input type="password" id="aNew" autocomplete="new-password"></label><button class="btn bd" style="align-self:end">Mudar senha</button></form></section>
+        <section><h3>Administradores</h3><p class="hint">Para dar acesso a outra pessoa: no Render, mude a variável SETUP_CODE para um código novo e mande-o a essa pessoa. Cada código só cria uma conta.</p><div id="admL" style="font-size:14px"></div></section>
         <section><button class="sb" id="aOut">Sair do painel</button></section>
       </div>
     </div>
@@ -428,7 +430,7 @@ const setTok=t=>{token=t;try{t?sessionStorage.setItem('cc-tok',t):sessionStorage
 if(token)$('admb').classList.add('show');
 function showBody(on){$('aLogin').hidden=on;$('aBody').hidden=!on;$('aSave').hidden=!on;$('aReset').hidden=!on}
 function expired(){setTok('');showBody(false);loginMode();st('A sessão terminou. Entre outra vez.')}
-$('aTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('aTabs').children){x.classList.toggle('on',x===b);$(x.dataset.t).hidden=x!==b}if(b.dataset.t==='tS')loadSubs()});
+$('aTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('aTabs').children){x.classList.toggle('on',x===b);$(x.dataset.t).hidden=x!==b}if(b.dataset.t==='tS')loadSubs();if(b.dataset.t==='tA')loadAdmins()});
 
 const opt=(o,v)=>Object.entries(o).map(([k,x])=>`<option value="${k}"${k===v?' selected':''}>${esc(typeof x==='string'?x:x.l)}</option>`).join('');
 const trs=(o,f,lab)=>['es','en'].map(l=>`<label>${lab} (${l.toUpperCase()})<input data-f="${f}.${l}" value="${esc(o[l])}"></label>`).join('');
@@ -476,11 +478,19 @@ async function loadSubs(){
     $('subN').textContent=subs.length+(subs.length===1?' assinante':' assinantes');
     $('subL').innerHTML=subs.map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #2a160e1a"><span style="overflow-wrap:anywhere">${esc(x.email)}</span><span style="white-space:nowrap;opacity:.7">${esc((x.lang||'').toUpperCase())} · ${esc(new Date(x.created_at).toLocaleDateString('pt-PT'))}</span></div>`).join('')}
   catch(_){$('subN').textContent='Não foi possível carregar os assinantes.'}}
-async function loginMode(){
-  try{const r=await fetch('/api/admin/status');const j=await r.json();reg=!j.hasAdmin}catch(_){reg=false}
+function setMode(){
   $('aLt').textContent=reg?'Criar conta de administrador':'Entrar';$('aLh').hidden=!reg;$('aCodeL').hidden=!reg;$('aPw2L').hidden=!reg;
   $('aGo').textContent=reg?'Criar conta':'Entrar';$('aPw').autocomplete=reg?'new-password':'current-password';
+  $('aSwitch').textContent=reg?'Já tenho conta: entrar':'Tenho um código de convite';
 }
+async function loginMode(){try{const r=await fetch('/api/admin/status');const j=await r.json();reg=!j.hasAdmin}catch(_){reg=false}setMode()}
+$('aSwitch').onclick=()=>{reg=!reg;setMode();st('');(reg?$('aCode'):$('aEm')).focus()};
+async function loadAdmins(){
+  try{const r=await api('/api/admins');if(r.status===401)return expired();const j=await r.json();
+    $('admL').innerHTML=(j.list||[]).map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #2a160e1a"><span style="overflow-wrap:anywhere">${esc(a.email)}${a.email===j.me?' (você)':''}</span>${a.email===j.me?'':`<button class="sb del" data-rm="${esc(a.email)}">Remover</button>`}</div>`).join('')}
+  catch(_){$('admL').textContent='Não foi possível carregar.'}}
+$('admL').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;confirmBtn(b,'',async()=>{
+  try{const r=await api('/api/admins?email='+encodeURIComponent(b.dataset.rm),{method:'DELETE'});const j=await r.json().catch(()=>({}));st(r.ok?'Administrador removido.':(j.error||'Não foi possível remover.'));loadAdmins()}catch(_){st('Sem ligação ao servidor.')}})});
 const enter=()=>{draft=clone(CFG);showBody(true);fillAdm()};
 const openAdm=async()=>{st('');$('adm').classList.add('open');if(token)enter();else{showBody(false);$('aPw').value='';$('aPw2').value='';await loginMode();(reg?$('aCode'):$('aEm')).focus()}};
 const closeAdm=()=>{$('adm').classList.remove('open');if(location.hash==='#admin')history.replaceState(null,'',location.pathname)};
@@ -494,7 +504,7 @@ $('aLogin').addEventListener('submit',async e=>{e.preventDefault();
   if(reg&&password.length<8){st('A senha precisa de pelo menos 8 caracteres.');return}
   st(reg?'A criar a conta…':'A entrar…');
   try{const r=await fetch(reg?'/api/register':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(reg?{code:$('aCode').value.trim(),email,password}:{email,password})});const j=await r.json().catch(()=>({}));
-    if(!r.ok){st(j.error||'Não foi possível entrar.');if(r.status===403)loginMode();return}
+    if(!r.ok){st(j.error||'Não foi possível entrar.');return}
     setTok(j.token);$('aPw').value='';$('aPw2').value='';$('aCode').value='';st(reg?'Conta criada! Bem-vinda ao painel.':'');reg=false;enter()}
   catch(_){st('Sem ligação ao servidor.')}});
 $('aPwF').addEventListener('submit',async e=>{e.preventDefault();

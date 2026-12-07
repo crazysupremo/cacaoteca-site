@@ -23,6 +23,8 @@ await db.batch([
   'CREATE TABLE IF NOT EXISTS subscribers (email TEXT PRIMARY KEY, lang TEXT, created_at TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS admins (email TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL, created_at TEXT NOT NULL)'
 ], 'write');
+// Cada código de convite só pode criar uma conta: guardamos qual código criou cada conta.
+try { await db.execute('ALTER TABLE admins ADD COLUMN code_hash TEXT'); } catch { /* a coluna já existe */ }
 
 const page = await readFile(new URL('./public/index.html', import.meta.url));
 
@@ -114,9 +116,13 @@ const server = http.createServer(async (req, res) => {
       const e = str(email, 254).trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return send(res, 400, { error: 'E-mail inválido.' });
       if (String(password || '').length < 8) return send(res, 400, { error: 'A senha precisa de pelo menos 8 caracteres.' });
-      if ((await adminCount()) > 0) return send(res, 403, { error: 'Já existe uma conta de administrador.' });
+      const codeHash = sha('code:' + SETUP_CODE).toString('hex');
+      const used = await db.execute({ sql: 'SELECT 1 FROM admins WHERE code_hash = ?', args: [codeHash] });
+      if (used.rows.length) return send(res, 403, { error: 'Este código de convite já foi usado. Peça um código novo.' });
+      const exists = await db.execute({ sql: 'SELECT 1 FROM admins WHERE email = ?', args: [e] });
+      if (exists.rows.length) return send(res, 403, { error: 'Já existe uma conta com este e-mail. Use "Entrar".' });
       const salt = crypto.randomBytes(16).toString('hex');
-      await db.execute({ sql: 'INSERT INTO admins (email, salt, hash, created_at) VALUES (?, ?, ?, ?)', args: [e, salt, (await scrypt(password, salt)).toString('hex'), new Date().toISOString()] });
+      await db.execute({ sql: 'INSERT INTO admins (email, salt, hash, created_at, code_hash) VALUES (?, ?, ?, ?, ?)', args: [e, salt, (await scrypt(password, salt)).toString('hex'), new Date().toISOString(), codeHash] });
       return send(res, 200, { token: makeToken(e) });
     }
     if (m === 'POST' && p === '/api/login') {
@@ -128,6 +134,20 @@ const server = http.createServer(async (req, res) => {
       const got = await scrypt(password, row ? row.salt : 'x');
       const ok = row && sameBuf(got, Buffer.from(row.hash, 'hex'));
       return ok ? send(res, 200, { token: makeToken(e) }) : send(res, 401, { error: 'E-mail ou senha errados.' });
+    }
+    if (m === 'GET' && p === '/api/admins') {
+      const who = validToken(req);
+      if (!who) return send(res, 401, { error: 'Sessão expirada.' });
+      const r = await db.execute('SELECT email, created_at FROM admins ORDER BY created_at');
+      return send(res, 200, { me: who, list: r.rows.map(x => ({ email: x.email, created_at: x.created_at })) });
+    }
+    if (m === 'DELETE' && p === '/api/admins') {
+      const who = validToken(req);
+      if (!who) return send(res, 401, { error: 'Sessão expirada.' });
+      const e = str(url.searchParams.get('email'), 254).toLowerCase();
+      if (e === who) return send(res, 400, { error: 'Não pode remover a sua própria conta.' });
+      await db.execute({ sql: 'DELETE FROM admins WHERE email = ?', args: [e] });
+      return send(res, 200, { ok: true });
     }
     if (m === 'POST' && p === '/api/password') {
       const who = validToken(req);
