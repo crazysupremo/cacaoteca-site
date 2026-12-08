@@ -212,8 +212,12 @@ footer{position:relative;background:var(--choc);padding:90px max(5vw,16px) 0;ove
 .ctot{display:flex;justify-content:space-between;font-weight:800;font-size:20px}
 .wa{background:#25d366;color:#08311a}.wa[aria-disabled=true]{opacity:.5;pointer-events:none}
 .cempty{opacity:.75;padding:20px 0}
+.cform{display:grid;gap:8px}.cform label{display:grid;gap:3px;font-size:13px;font-weight:600}.cform input,.cform textarea{font:16px Poppins;padding:8px 10px;border:1px solid #2a160e40;border-radius:6px;background:#fff;color:var(--choc);min-height:44px;width:100%}.cform textarea{min-height:56px;resize:vertical}.cform .bad{border-color:#b3261e;box-shadow:0 0 0 2px #b3261e33}
+.cbox{overflow:auto}.clist{min-height:120px}
 </style>
-<div class="cartp" id="cartp" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="cbox"><header><h2 id="cT">O seu pedido</h2><button class="cart" id="cX" aria-label="Fechar" style="font-size:20px">✕</button></header><div class="clist" id="clist"></div><div class="cfoot"><div class="ctot"><span id="cTotL">Total</span><span id="cTot"></span></div><a class="btn wa" id="cWa" href="#" target="_blank" rel="noopener">Encomendar pelo WhatsApp</a><p id="cHint" style="margin:0;font-size:13px;opacity:.8"></p></div></div></div>
+<div class="cartp" id="cartp" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="cbox"><header><h2 id="cT">O seu pedido</h2><button class="cart" id="cX" aria-label="Fechar" style="font-size:20px">✕</button></header><div class="clist" id="clist"></div><div class="cfoot"><div class="ctot"><span id="cTotL">Total</span><span id="cTot"></span></div>
+<form id="cF" class="cform" novalidate><label><span id="lN">O seu nome *</span><input id="oN" autocomplete="name" maxlength="60" required></label><label><span id="lP">O seu telefone *</span><input id="oP" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" required></label><label><span id="lO">Observações (opcional)</span><textarea id="oO" maxlength="300" rows="2"></textarea></label></form>
+<p id="cErr" role="alert" style="margin:0;color:#b3261e;font-weight:600;font-size:14px;min-height:0"></p><a class="btn wa" id="cWa" href="#" target="_blank" rel="noopener">Encomendar pelo WhatsApp</a><p id="cHint" style="margin:0;font-size:13px;opacity:.8"></p></div></div></div>
 
 <!-- Painel de administração -->
 <style>
@@ -286,9 +290,9 @@ details{margin-top:8px}summary{cursor:pointer;font-size:13px;font-weight:600;min
 <script>
 {
 const T={
-pt:{tag:'CHOCOLATARIA ARTESANAL',nav1:'Início',nav2:'Nós',nav3:'Produtos',nav4:'Contato',s1p:'Feitas à mão, todos os dias',s2p:'Feito com carinho, em pequenos lotes',s3h:'SABORES',see:'Ver sabores',pick:'Escolher',abH:'NOSSA\nHISTÓRIA',ab1:'A Cacaoteca nasceu de uma cozinha pequena e de uma paixão grande: chocolate feito à mão, em lotes curtos.',ab2:'Doces recheados com ingredientes de verdade, feitos com calma e muito chocolate.',more:'Ver mais',prod:'Produtos',add:'Adicionar',added:'Adicionado ✓',note:'Marca de exemplo.',nwH:'ASSINE',nwP:'Deixe seu e-mail para saber das novidades antes de todo mundo.',send:'Enviar',ok:'Obrigado! Você vai receber nossas novidades.',bad:'Digite um e-mail válido.',err:'Não foi possível enviar. Tente mais tarde.',ph:'seu@email.com',fo1:'Siga a gente',fo2:'Telefones',fo3:'E-mail',fo4:'Endereço',copy:'Termos e condições · Privacidade',empty:'Nenhum doce disponível no momento.',cart:'Carrinho',promo:'{q} por {p}',promoC:'Promoção',cartT:'O seu pedido',total:'Total',order:'Encomendar pelo WhatsApp',cempty:'O carrinho está vazio. Escolha os doces e clique em Adicionar.',chint:'O pedido é enviado por WhatsApp. A entrega e o pagamento combinam-se na conversa.',nowa:'As encomendas por WhatsApp ainda não estão disponíveis.',msg:'Olá! Gostaria de encomendar:',andmore:'e mais',menu:'Menu'},
-es:{tag:'CHOCOLATERÍA ARTESANAL',nav1:'Inicio',nav2:'Nosotros',nav3:'Productos',nav4:'Contacto',s1p:'Hechas a mano, cada día',s2p:'Hecho con cariño, en lotes pequeños',s3h:'SABORES',see:'Ver sabores',pick:'Elegir',abH:'NUESTRA\nHISTORIA',ab1:'Cacaoteca nació en una cocina pequeña con una gran pasión: chocolate hecho a mano, en lotes cortos.',ab2:'Dulces rellenos con ingredientes de verdad, hechos con calma y mucho chocolate.',more:'Ver más',prod:'Productos',add:'Añadir',added:'Añadido ✓',note:'Marca de ejemplo.',nwH:'SUSCRÍBETE',nwP:'Déjanos tu correo para enterarte de las novedades antes que nadie.',send:'Enviar',ok:'¡Gracias! Recibirás nuestras novedades.',bad:'Escribe un correo válido.',err:'No se pudo enviar. Inténtalo más tarde.',ph:'tu@correo.com',fo1:'Síguenos',fo2:'Teléfonos',fo3:'Correo',fo4:'Dirección',copy:'Términos y condiciones · Privacidad',empty:'No hay dulces disponibles en este momento.',cart:'Carrito',promo:'{q} por {p}',promoC:'Oferta',cartT:'Tu pedido',total:'Total',order:'Pedir por WhatsApp',cempty:'El carrito está vacío. Elige los dulces y pulsa Añadir.',chint:'El pedido se envía por WhatsApp. La entrega y el pago se acuerdan en la conversación.',nowa:'Los pedidos por WhatsApp aún no están disponibles.',msg:'¡Hola! Me gustaría pedir:',andmore:'y más',menu:'Menú'},
-en:{tag:'ARTISAN CHOCOLATIER',nav1:'Home',nav2:'About',nav3:'Products',nav4:'Contact',s1p:'Handmade every day',s2p:'Made with love, in small batches',s3h:'FLAVORS',see:'See flavors',pick:'Choose',abH:'OUR\nSTORY',ab1:'Cacaoteca was born in a small kitchen with a big passion: handmade chocolate in small batches.',ab2:'Filled sweets made with real ingredients, slowly and with plenty of chocolate.',more:'Read more',prod:'Products',add:'Add',added:'Added ✓',note:'Sample brand.',nwH:'SUBSCRIBE',nwP:'Leave your email to hear about new flavors before anyone else.',send:'Send',ok:'Thanks! You will get our news.',bad:'Please enter a valid email.',err:'Could not send. Please try again later.',ph:'you@email.com',fo1:'Follow us',fo2:'Phones',fo3:'Email',fo4:'Address',copy:'Terms and conditions · Privacy',empty:'Nothing available right now.',cart:'Cart',promo:'{q} for {p}',promoC:'Deal',cartT:'Your order',total:'Total',order:'Order on WhatsApp',cempty:'Your cart is empty. Pick some sweets and press Add.',chint:'Your order is sent on WhatsApp. Delivery and payment are arranged in the chat.',nowa:'WhatsApp orders are not available yet.',msg:'Hi! I would like to order:',andmore:'and more',menu:'Menu'}};
+pt:{tag:'CHOCOLATARIA ARTESANAL',nav1:'Início',nav2:'Nós',nav3:'Produtos',nav4:'Contato',s1p:'Feitas à mão, todos os dias',s2p:'Feito com carinho, em pequenos lotes',s3h:'SABORES',see:'Ver sabores',pick:'Escolher',abH:'NOSSA\nHISTÓRIA',ab1:'A Cacaoteca nasceu de uma cozinha pequena e de uma paixão grande: chocolate feito à mão, em lotes curtos.',ab2:'Doces recheados com ingredientes de verdade, feitos com calma e muito chocolate.',more:'Ver mais',prod:'Produtos',add:'Adicionar',added:'Adicionado ✓',note:'Marca de exemplo.',nwH:'ASSINE',nwP:'Deixe seu e-mail para saber das novidades antes de todo mundo.',send:'Enviar',ok:'Obrigado! Você vai receber nossas novidades.',bad:'Digite um e-mail válido.',err:'Não foi possível enviar. Tente mais tarde.',ph:'seu@email.com',fo1:'Siga a gente',fo2:'Telefones',fo3:'E-mail',fo4:'Endereço',copy:'Termos e condições · Privacidade',empty:'Nenhum doce disponível no momento.',cart:'Carrinho',promo:'{q} por {p}',promoC:'Promoção',fN:'O seu nome *',fP:'O seu telefone *',fO:'Observações (opcional): morada, dia de entrega…',need:'Escreva o seu nome e telefone para enviar o pedido.',cartT:'O seu pedido',total:'Total',order:'Encomendar pelo WhatsApp',cempty:'O carrinho está vazio. Escolha os doces e clique em Adicionar.',chint:'O pedido é enviado por WhatsApp. A entrega e o pagamento combinam-se na conversa.',nowa:'As encomendas por WhatsApp ainda não estão disponíveis.',msg:'Olá! Gostaria de encomendar:',andmore:'e mais',menu:'Menu'},
+es:{tag:'CHOCOLATERÍA ARTESANAL',nav1:'Inicio',nav2:'Nosotros',nav3:'Productos',nav4:'Contacto',s1p:'Hechas a mano, cada día',s2p:'Hecho con cariño, en lotes pequeños',s3h:'SABORES',see:'Ver sabores',pick:'Elegir',abH:'NUESTRA\nHISTORIA',ab1:'Cacaoteca nació en una cocina pequeña con una gran pasión: chocolate hecho a mano, en lotes cortos.',ab2:'Dulces rellenos con ingredientes de verdad, hechos con calma y mucho chocolate.',more:'Ver más',prod:'Productos',add:'Añadir',added:'Añadido ✓',note:'Marca de ejemplo.',nwH:'SUSCRÍBETE',nwP:'Déjanos tu correo para enterarte de las novedades antes que nadie.',send:'Enviar',ok:'¡Gracias! Recibirás nuestras novedades.',bad:'Escribe un correo válido.',err:'No se pudo enviar. Inténtalo más tarde.',ph:'tu@correo.com',fo1:'Síguenos',fo2:'Teléfonos',fo3:'Correo',fo4:'Dirección',copy:'Términos y condiciones · Privacidad',empty:'No hay dulces disponibles en este momento.',cart:'Carrito',promo:'{q} por {p}',promoC:'Oferta',fN:'Tu nombre *',fP:'Tu teléfono *',fO:'Observaciones (opcional): dirección, día de entrega…',need:'Escribe tu nombre y teléfono para enviar el pedido.',cartT:'Tu pedido',total:'Total',order:'Pedir por WhatsApp',cempty:'El carrito está vacío. Elige los dulces y pulsa Añadir.',chint:'El pedido se envía por WhatsApp. La entrega y el pago se acuerdan en la conversación.',nowa:'Los pedidos por WhatsApp aún no están disponibles.',msg:'¡Hola! Me gustaría pedir:',andmore:'y más',menu:'Menú'},
+en:{tag:'ARTISAN CHOCOLATIER',nav1:'Home',nav2:'About',nav3:'Products',nav4:'Contact',s1p:'Handmade every day',s2p:'Made with love, in small batches',s3h:'FLAVORS',see:'See flavors',pick:'Choose',abH:'OUR\nSTORY',ab1:'Cacaoteca was born in a small kitchen with a big passion: handmade chocolate in small batches.',ab2:'Filled sweets made with real ingredients, slowly and with plenty of chocolate.',more:'Read more',prod:'Products',add:'Add',added:'Added ✓',note:'Sample brand.',nwH:'SUBSCRIBE',nwP:'Leave your email to hear about new flavors before anyone else.',send:'Send',ok:'Thanks! You will get our news.',bad:'Please enter a valid email.',err:'Could not send. Please try again later.',ph:'you@email.com',fo1:'Follow us',fo2:'Phones',fo3:'Email',fo4:'Address',copy:'Terms and conditions · Privacy',empty:'Nothing available right now.',cart:'Cart',promo:'{q} for {p}',promoC:'Deal',fN:'Your name *',fP:'Your phone *',fO:'Notes (optional): address, delivery day…',need:'Please enter your name and phone to send the order.',cartT:'Your order',total:'Total',order:'Order on WhatsApp',cempty:'Your cart is empty. Pick some sweets and press Add.',chint:'Your order is sent on WhatsApp. Delivery and payment are arranged in the chat.',nowa:'WhatsApp orders are not available yet.',msg:'Hi! I would like to order:',andmore:'and more',menu:'Menu'}};
 
 // Cores dos desenhos
 const S={
@@ -431,7 +435,7 @@ function render(){
   document.querySelectorAll('[data-i]').forEach(el=>{const v=L[el.dataset.i];if(v!=null)el.textContent=v});
   const B=CFG.brand;$('brand').textContent=B.name;$('brand2').textContent=B.name;document.title=B.name;
   $('tag').textContent=(tx(B.tag)||L.tag).toUpperCase();if(tx(B.about1))document.querySelector('[data-i=ab1]').textContent=tx(B.about1);if(tx(B.about2))document.querySelector('[data-i=ab2]').textContent=tx(B.about2);
-  $('menub').setAttribute('aria-label',L.menu);$('cT').textContent=L.cartT;$('cTotL').textContent=L.total;$('cWa').textContent=L.order;drawCart();$('em').placeholder=L.ph;$('cart').setAttribute('aria-label',L.cart);
+  $('menub').setAttribute('aria-label',L.menu);$('cT').textContent=L.cartT;$('lN').textContent=L.fN;$('lP').textContent=L.fP;$('lO').textContent=L.fO;if($('cErr').textContent)$('cErr').textContent=L.need;$('cTotL').textContent=L.total;$('cWa').textContent=L.order;drawCart();$('em').placeholder=L.ph;$('cart').setAttribute('aria-label',L.cart);
   document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   const cs=visCats();
   $('produtos').innerHTML=cs.length?cs.map((c,ci)=>`<section class="prod ${ci%2?'b':'t'}" id="cat-${esc(c.id)}"><div class="head rv"><div><span class="rule"></span><small>${esc(L.prod)}</small><h2>${esc(tx(c.n).toUpperCase())}</h2>${c.promo?`<span class="promo">${esc(L.promoC)}: ${esc(promoTxt(c.promo))}</span>`:''}</div><p>${esc(tx(c.d))}</p></div>
@@ -459,8 +463,11 @@ const onScroll=()=>{hd.classList.toggle('solid',scrollY>40);
   links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))};
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 
+// Mensagem do pedido: sempre em espanhol (site em ES) ou português (PT e EN)
+const MSG={pt:{hi:'Olá! Gostaria de fazer um pedido:',tot:'Total',promo:'Promoção',per:'{q} por {p}',name:'Nome',phone:'Telefone',note:'Observações',loc:'pt-PT'},
+ es:{hi:'¡Hola! Me gustaría hacer un pedido:',tot:'Total',promo:'Oferta',per:'{q} por {p}',name:'Nombre',phone:'Teléfono',note:'Observaciones',loc:'es-ES'}};
 // Carrinho → pedido por WhatsApp
-let cart={};try{cart=JSON.parse(localStorage.getItem('cc-cart')||'{}')||{}}catch(_){cart={}}
+let cart={},order={lines:[],discs:[],tot:0,num:''};try{cart=JSON.parse(localStorage.getItem('cc-cart')||'{}')||{}}catch(_){cart={}}
 const saveCart=()=>{try{localStorage.setItem('cc-cart',JSON.stringify(cart))}catch(_){}};
 function findItem(k){const [ci,ii]=k.split('/');const c=CFG.cats.find(x=>x.id===ci&&x.on),it=c?.items.find(x=>x.id===ii&&x.on);return it?{c,it}:null}
 function drawCart(){
@@ -473,16 +480,35 @@ function drawCart(){
   $('cnt').textContent=count;
   $('clist').innerHTML=lines.length?lines.map(({k,q,f})=>`<div class="cl"><b>${esc(tx(f.it.n))}</b><div class="qty"><button data-q="-1" data-k="${esc(k)}" aria-label="−">−</button><span>${q}</span><button data-q="1" data-k="${esc(k)}" aria-label="+">+</button></div><small>${esc(tx(f.c.n))} · ${money(f.it.price)}</small></div>`).join('')+discs.map(x=>`<div class="cl" style="color:#1f7a3a"><b>${esc(L.promoC)} ${esc(tx(x.c.n))}: ${esc(promoTxt(x.c.promo))}${x.nb>1?' ×'+x.nb:''}</b><span style="font-weight:700;white-space:nowrap">−${money(x.d)}</span></div>`).join(''):`<p class="cempty">${esc(L.cempty)}</p>`;
   $('cTot').textContent=money(tot);
-  const num=(CFG.brand.wa||CFG.contact.p1||'').replace(/\D/g,'');
-  const msg=L.msg+'\n'+lines.map(({q,f})=>`${q}x ${tx(f.c.n).trim()} — ${tx(f.it.n).trim()} (${money(f.it.price*q)})`).join('\n')+discs.map(x=>`\n${L.promoC} ${tx(x.c.n).trim()} ${promoTxt(x.c.promo)}${x.nb>1?' ×'+x.nb:''}: −${money(x.d)}`).join('')+`\n${L.total}: ${money(tot)}`;
-  const ok=num.length>=8&&lines.length;
-  $('cWa').href=ok?`https://wa.me/${num}?text=${encodeURIComponent(msg)}`:'#';$('cWa').setAttribute('aria-disabled',ok?'false':'true');
-  $('cHint').textContent=num.length>=8?L.chint:L.nowa;
+  order={lines,discs,tot,num:(CFG.brand.wa||CFG.contact.p1||'').replace(/\D/g,'')};
+  updWa();
   saveCart();
 }
 $('produtos').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;const k=b.dataset.k;cart[k]=(cart[k]||0)+1;drawCart();cnt.classList.add('pop');setTimeout(()=>cnt.classList.remove('pop'),300);b.textContent=T[lang].added;setTimeout(()=>b.textContent=T[lang].add,1200)});
 const cnt=$('cnt');
 $('clist').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.k;cart[k]=(cart[k]||0)+Number(b.dataset.q);if(cart[k]<=0)delete cart[k];drawCart()});
+// Dados do cliente (lembrados neste navegador)
+try{const c=JSON.parse(localStorage.getItem('cc-client')||'{}');$('oN').value=c.n||'';$('oP').value=c.p||''}catch(_){}
+const client=()=>({n:$('oN').value.trim(),p:$('oP').value.trim(),o:$('oO').value.trim()});
+const validN=v=>v.length>=2,validP=v=>v.replace(/\D/g,'').length>=9;
+function orderText(){
+  const ml=lang==='es'?'es':'pt',M=MSG[ml],nm=o=>(o?.[ml]||o?.pt||'').trim();
+  const eur=n=>new Intl.NumberFormat(M.loc,{style:'currency',currency:'EUR'}).format(n),c=client();
+  return [M.hi,'',...order.lines.map(({q,f})=>`${q}x ${nm(f.c.n)} — ${nm(f.it.n)} (${eur(f.it.price*q)})`),
+    ...order.discs.map(x=>`${M.promo} ${nm(x.c.n)} ${M.per.replace('{q}',x.c.promo.q).replace('{p}',eur(x.c.promo.p))}${x.nb>1?' ×'+x.nb:''}: −${eur(x.d)}`),
+    `*${M.tot}: ${eur(order.tot)}*`,'',`${M.name}: ${c.n}`,`${M.phone}: ${c.p}`,...(c.o?[`${M.note}: ${c.o}`]:[])].join('\n');
+}
+function updWa(){
+  const L=T[lang],ok=order.num.length>=8&&order.lines.length,c=client(),valid=validN(c.n)&&validP(c.p);
+  $('cWa').href=ok&&valid?`https://wa.me/${order.num}?text=${encodeURIComponent(orderText())}`:'#';
+  $('cWa').setAttribute('aria-disabled',ok?'false':'true');
+  $('cHint').textContent=order.num.length>=8?L.chint:L.nowa;
+  $('cF').hidden=!order.lines.length;
+}
+$('cF').addEventListener('input',e=>{e.target.classList.remove('bad');$('cErr').textContent='';const c=client();try{localStorage.setItem('cc-client',JSON.stringify({n:c.n,p:c.p}))}catch(_){}updWa()});
+$('cF').addEventListener('submit',e=>e.preventDefault());
+$('cWa').addEventListener('click',e=>{const c=client(),bn=!validN(c.n),bp=!validP(c.p);
+  if(bn||bp){e.preventDefault();$('oN').classList.toggle('bad',bn);$('oP').classList.toggle('bad',bp);$('cErr').textContent=T[lang].need;(bn?$('oN'):$('oP')).focus()}});
 const openCart=()=>{drawCart();$('cartp').classList.add('open');$('cX').focus()},closeCart=()=>{$('cartp').classList.remove('open');$('cart').focus()};
 $('cart').onclick=openCart;$('cX').onclick=closeCart;$('cartp').addEventListener('click',e=>{if(e.target.id==='cartp')closeCart()});
 // Menu no telemóvel
