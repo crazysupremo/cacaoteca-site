@@ -72,7 +72,9 @@ function validate(d) {
       if (p == null) return null;
       items.push({ id: sid(it?.id, 'i' + ii), s: STYLES.includes(it?.s) ? it.s : 'brigadeiro', price: p, on: it?.on !== false, n: t3(it?.n), d: t3(it?.d) });
     }
-    cats.push({ id: sid(k.id, 'c' + ci), shape: SHAPES.includes(k.shape) ? k.shape : 'truffle', on: k.on !== false, n: t3(k.n), d: t3(k.d), items });
+    const pr = k.promo;
+    const promo = pr && Number.isInteger(pr.q) && pr.q >= 2 && pr.q <= 50 && price(pr.p) ? { q: pr.q, p: price(pr.p) } : null;
+    cats.push({ id: sid(k.id, 'c' + ci), shape: SHAPES.includes(k.shape) ? k.shape : 'truffle', on: k.on !== false, n: t3(k.n), d: t3(k.d), promo, items });
   }
   const b = d.brand && typeof d.brand === 'object' ? d.brand : {};
   const brand = { name: str(b.name, 40).trim() || 'Cacaoteca', tag: t3(b.tag, 80), about1: t3(b.about1, 600), about2: t3(b.about2, 600), wa: str(b.wa, 30).replace(/[^\d+]/g, '').slice(0, 20) };
