@@ -53,11 +53,11 @@ setInterval(() => { const now = Date.now(); for (const [k, h] of hits) if (now -
 
 // ---------- Validação dos dados do site ----------
 const STYLES = ['maracuja', 'ninho', 'prestigio', 'amendoim', 'brigadeiro', 'morango', 'limao', 'oreo', 'caramelo', 'pistache'];
-const SHAPES = ['truffle', 'jar', 'bonbon', 'brownie', 'cupcake', 'cookie'];
+const SHAPES = ['truffle', 'jar', 'panettone', 'bonbon', 'brownie', 'cupcake', 'cookie'];
 const str = (v, n = 200) => String(v ?? '').slice(0, n);
 const price = v => (typeof v === 'number' && isFinite(v) && v >= 0 && v <= 1000 ? Math.round(v * 100) / 100 : null);
 const link = v => { const s = str(v).trim(); return s === '' || /^https:\/\//.test(s) ? s : null; };
-const t3 = o => ({ pt: str(o?.pt), es: str(o?.es), en: str(o?.en) });
+const t3 = (o, n = 200) => ({ pt: str(o?.pt, n).trim(), es: str(o?.es, n).trim(), en: str(o?.en, n).trim() });
 const sid = (v, f) => str(v, 40).replace(/[^\w-]/g, '') || f;
 function validate(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.cats) || d.cats.length > 20) return null;
@@ -74,7 +74,9 @@ function validate(d) {
     }
     cats.push({ id: sid(k.id, 'c' + ci), shape: SHAPES.includes(k.shape) ? k.shape : 'truffle', on: k.on !== false, n: t3(k.n), d: t3(k.d), items });
   }
-  return { v: 2, contact: { p1: str(c.p1), p2: str(c.p2), email: str(c.email), addr: str(c.addr), ig, fb }, cats };
+  const b = d.brand && typeof d.brand === 'object' ? d.brand : {};
+  const brand = { name: str(b.name, 40).trim() || 'Cacaoteca', tag: t3(b.tag, 80), about1: t3(b.about1, 600), about2: t3(b.about2, 600), wa: str(b.wa, 30).replace(/[^\d+]/g, '').slice(0, 20) };
+  return { v: 2, brand, contact: { p1: str(c.p1), p2: str(c.p2), email: str(c.email), addr: str(c.addr), ig, fb }, cats };
 }
 
 // ---------- HTTP ----------
