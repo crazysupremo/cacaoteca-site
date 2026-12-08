@@ -28,3 +28,8 @@ No painel há separadores: **Doces e preços** (categorias, doces, preço de cad
 
 Na primeira vez aparece "Criar conta de administrador": e-mail, senha e o código de convite (`SETUP_CODE`).
 Depois de criada a conta, o cadastro fecha e passa a aparecer só "Entrar".
+
+## Editar o código
+
+O código legível está em `src/index.html`. O ficheiro `public/index.html` é gerado e comprimido (para ficar difícil de ler no F12).
+Depois de mudar `src/index.html`, corra `npm install` e `npm run build`, e envie os dois ficheiros.
