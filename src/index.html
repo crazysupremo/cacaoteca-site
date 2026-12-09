@@ -40,7 +40,7 @@ a{color:inherit}
 <style>
 header{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:18px;padding:12px max(5vw,16px);transition:background .3s,box-shadow .3s}
 header.solid{background:#2a160ef2;box-shadow:0 6px 20px #0005;backdrop-filter:blur(6px)}
-.logo{font:400 30px/1 Pacifico,cursive;text-decoration:none;color:var(--milk);white-space:nowrap}.logo small{display:block;font:600 9px Poppins;letter-spacing:.08em;margin-top:-2px;opacity:.8}
+.logo{font:400 30px/1 Pacifico,cursive;text-decoration:none;color:var(--milk);white-space:nowrap}.logo small{display:block;font:600 9px Poppins;letter-spacing:.08em;margin-top:6px;opacity:.8}
 nav{display:flex;gap:4px;margin-inline:auto;flex-wrap:wrap}
 nav a{font-weight:600;font-size:13px;text-decoration:none;padding:10px 12px;position:relative}
 nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;background:var(--yel);transform:scaleX(0);transition:transform .3s}
@@ -345,7 +345,7 @@ const FL=[
  ['brigadeiro','brigadeiro',tr3('Brigadeiro','Brigadeiro','Brigadeiro'),tr3('O clássico: brigadeiro de colher e granulado.','El clásico brasileño: brigadeiro con fideos de chocolate.','The Brazilian classic: fudgy brigadeiro with sprinkles.')]];
 const DEF={v:2,
  brand:{name:'Lary Cakes',tag:tr3('','',''),about1:tr3('','',''),about2:tr3('','',''),wa:''},
- contact:{p1:'+34 600 000 000',p2:'',email:'hola@cacaoteca.example',addr:'Calle del Cacao, 10',ig:'',fb:''},
+ contact:{p1:'+34 600 000 000',p2:'',email:'hola@larycakes.example',addr:'Calle del Cacao, 10',ig:'',fb:''},
  cats:[
   {id:'trufas',shape:'truffle',on:true,promo:{q:4,p:10},n:tr3('Trufas','Trufas','Truffles'),d:tr3('Casquinha de chocolate que estala e recheio cremoso por dentro. Vendidas por unidade.','Cobertura de chocolate crujiente y relleno cremoso por dentro. Se venden por unidad.','A crisp chocolate shell with a creamy filling inside. Sold individually.'),items:FL.map(([id,s,n,d])=>({id,s,price:3,on:true,n,d}))},
   {id:'bolos',shape:'jar',on:true,promo:null,n:tr3('Bolo no pote','Tarta en tarro','Cake in a jar'),d:tr3('Camadas de bolo fofinho e recheio até a borda, num pote de 250 ml para comer de colher.','Capas de bizcocho esponjoso y relleno hasta el borde, en un tarro de 250 ml para comer con cuchara.','Layers of soft cake and filling up to the brim, in a 250 ml jar to eat with a spoon.'),items:FL.map(([id,s,n,d])=>({id,s,price:4.5,on:true,n,d}))}]};
