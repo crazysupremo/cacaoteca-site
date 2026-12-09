@@ -87,6 +87,7 @@ nav a:hover::after,nav a.on::after{transform:none}nav a.on{color:var(--yel)}
 @media(max-width:600px){.sl .art{width:62vw;top:auto;bottom:-10px;translate:0;right:-10%}.sl.on .art{opacity:.6}.sl h1,.sl p{max-width:100%}}
 </style>
 <section class="hero" id="inicio">
+  <div class="rain" id="rain"></div>
   <svg class="fl float" style="left:-30px;top:90px;width:150px"><use href="#truffle"/></svg>
   <svg class="fl float" style="right:2%;top:70px;width:110px;animation-delay:-2s"><use href="#truffle"/></svg>
   <svg class="fl float" style="left:8%;bottom:70px;width:90px;animation-delay:-4s"><use href="#truffle"/></svg>
@@ -194,6 +195,33 @@ footer{position:relative;background:var(--choc);padding:90px max(5vw,16px) 0;ove
   <div class="copy">© 2026 Lary Cakes · <span data-i="copy">Termos e condições · Privacidade</span> · <a href="#admin" id="admLink">Admin</a></div>
 </footer>
 
+<!-- Animações e interações -->
+<style>
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--yel),#fff3c4);z-index:60;pointer-events:none}
+.rain{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.rain i{position:absolute;top:-20px;width:4px;height:12px;border-radius:3px;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.chips{position:sticky;top:64px;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:#2a160ee8;backdrop-filter:blur(6px);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;text-decoration:none;font-weight:600;font-size:14px;padding:9px 16px;border-radius:30px;border:1px solid #ffffff40;color:var(--milk);transition:background .3s,color .3s,transform .2s;white-space:nowrap}
+.chips a:hover{transform:translateY(-2px)}.chips a.on{background:var(--yel);color:var(--choc);border-color:var(--yel)}
+.fc{transform-style:preserve-3d;will-change:transform}
+.fc .shine{position:absolute;inset:0;border-radius:14px;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),#ffffff2e,transparent 55%);opacity:0;transition:opacity .3s}
+.fc:hover .shine{opacity:1}.fc{position:relative}
+.fly{position:fixed;z-index:120;pointer-events:none;width:90px;height:90px;filter:drop-shadow(0 10px 14px #0007)}
+.fly svg{width:100%;height:100%}
+.bit{position:fixed;z-index:120;pointer-events:none;width:6px;height:11px;border-radius:3px}
+#fcart{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;align-items:center;gap:10px;background:var(--yel);color:var(--choc);border:0;border-radius:40px;padding:12px 20px;font:800 15px Poppins;box-shadow:0 12px 28px #0007;cursor:pointer;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.3,1.3)}
+#fcart.show{transform:none}#fcart b{background:var(--choc);color:var(--yel);border-radius:20px;min-width:26px;height:26px;display:grid;place-items:center;font-size:13px}
+#toast{position:fixed;left:50%;top:84px;z-index:130;transform:translate(-50%,-30px);opacity:0;background:#1f7a3a;color:#fff;font-weight:700;padding:12px 22px;border-radius:30px;box-shadow:0 12px 28px #0007;transition:all .4s cubic-bezier(.2,.9,.3,1.3);pointer-events:none;text-align:center;max-width:90vw}
+#toast.show{transform:translate(-50%,0);opacity:1}
+.pbar{grid-column:1/-1;height:8px;border-radius:6px;background:#2a160e1f;overflow:hidden;margin-top:4px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#f6cd5f,#e0a72a);border-radius:6px;transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
+.phint{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid #2a160e1f;font-size:14px;font-weight:600;color:#8a5a1c}
+@media (prefers-reduced-motion:reduce){.rain{display:none}}
+</style>
+<div id="prog"></div><button id="fcart" aria-label="Pedido"><b id="fN">0</b><span id="fT"></span></button><div id="toast" role="status" aria-live="polite"></div>
+
 <!-- Carrinho / pedido -->
 <style>
 .cartp{position:fixed;inset:0;z-index:90;background:#0008;display:none;justify-content:flex-end}
@@ -213,7 +241,7 @@ footer{position:relative;background:var(--choc);padding:90px max(5vw,16px) 0;ove
 .wa{background:#25d366;color:#08311a}.wa[aria-disabled=true]{opacity:.5;pointer-events:none}
 .cempty{opacity:.75;padding:20px 0}
 .cform{display:grid;gap:8px}.cform label{display:grid;gap:3px;font-size:13px;font-weight:600}.cform input,.cform textarea{font:16px Poppins;padding:8px 10px;border:1px solid #2a160e40;border-radius:6px;background:#fff;color:var(--choc);min-height:44px;width:100%}.cform textarea{min-height:56px;resize:vertical}.cform .bad{border-color:#b3261e;box-shadow:0 0 0 2px #b3261e33}
-.cbox{overflow:auto}.clist{min-height:120px}
+.cbox{overflow:auto}.clist{flex:1 0 auto;overflow:visible;min-height:80px}
 </style>
 <div class="cartp" id="cartp" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="cbox"><header><h2 id="cT">O seu pedido</h2><button class="cart" id="cX" aria-label="Fechar" style="font-size:20px">✕</button></header><div class="clist" id="clist"></div><div class="cfoot"><div class="ctot"><span id="cTotL">Total</span><span id="cTot"></span></div>
 <form id="cF" class="cform" novalidate><label><span id="lN">O seu nome *</span><input id="oN" autocomplete="name" maxlength="60" required></label><label><span id="lP">O seu telefone *</span><input id="oP" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" required></label><label><span id="lO">Observações (opcional)</span><textarea id="oO" maxlength="300" rows="2"></textarea></label></form>
@@ -290,9 +318,9 @@ details{margin-top:8px}summary{cursor:pointer;font-size:13px;font-weight:600;min
 <script>
 {
 const T={
-pt:{tag:'DOCES ARTESANAIS',nav1:'Início',nav2:'Nós',nav3:'Produtos',nav4:'Contato',s1p:'Feitas à mão, todos os dias',s2p:'Feito com carinho, em pequenos lotes',s3h:'SABORES',see:'Ver sabores',pick:'Escolher',abH:'NOSSA\nHISTÓRIA',ab1:'A Lary Cakes nasceu de uma cozinha pequena e de uma paixão grande: chocolate feito à mão, em lotes curtos.',ab2:'Doces recheados com ingredientes de verdade, feitos com calma e muito chocolate.',more:'Ver mais',prod:'Produtos',add:'Adicionar',added:'Adicionado ✓',note:'Marca de exemplo.',nwH:'ASSINE',nwP:'Deixe seu e-mail para saber das novidades antes de todo mundo.',send:'Enviar',ok:'Obrigado! Você vai receber nossas novidades.',bad:'Digite um e-mail válido.',err:'Não foi possível enviar. Tente mais tarde.',ph:'seu@email.com',fo1:'Siga a gente',fo2:'Telefones',fo3:'E-mail',fo4:'Endereço',copy:'Termos e condições · Privacidade',empty:'Nenhum doce disponível no momento.',cart:'Carrinho',promo:'{q} por {p}',promoC:'Promoção',fN:'O seu nome *',fP:'O seu telefone *',fO:'Observações (opcional): morada, dia de entrega…',need:'Escreva o seu nome e telefone para enviar o pedido.',cartT:'O seu pedido',total:'Total',order:'Encomendar pelo WhatsApp',cempty:'O carrinho está vazio. Escolha os doces e clique em Adicionar.',chint:'O pedido é enviado por WhatsApp. A entrega e o pagamento combinam-se na conversa.',nowa:'As encomendas por WhatsApp ainda não estão disponíveis.',msg:'Olá! Gostaria de encomendar:',andmore:'e mais',menu:'Menu'},
-es:{tag:'DULCES ARTESANALES',nav1:'Inicio',nav2:'Nosotros',nav3:'Productos',nav4:'Contacto',s1p:'Hechas a mano, cada día',s2p:'Hecho con cariño, en lotes pequeños',s3h:'SABORES',see:'Ver sabores',pick:'Elegir',abH:'NUESTRA\nHISTORIA',ab1:'Lary Cakes nació en una cocina pequeña con una gran pasión: chocolate hecho a mano, en lotes cortos.',ab2:'Dulces rellenos con ingredientes de verdad, hechos con calma y mucho chocolate.',more:'Ver más',prod:'Productos',add:'Añadir',added:'Añadido ✓',note:'Marca de ejemplo.',nwH:'SUSCRÍBETE',nwP:'Déjanos tu correo para enterarte de las novedades antes que nadie.',send:'Enviar',ok:'¡Gracias! Recibirás nuestras novedades.',bad:'Escribe un correo válido.',err:'No se pudo enviar. Inténtalo más tarde.',ph:'tu@correo.com',fo1:'Síguenos',fo2:'Teléfonos',fo3:'Correo',fo4:'Dirección',copy:'Términos y condiciones · Privacidad',empty:'No hay dulces disponibles en este momento.',cart:'Carrito',promo:'{q} por {p}',promoC:'Oferta',fN:'Tu nombre *',fP:'Tu teléfono *',fO:'Observaciones (opcional): dirección, día de entrega…',need:'Escribe tu nombre y teléfono para enviar el pedido.',cartT:'Tu pedido',total:'Total',order:'Pedir por WhatsApp',cempty:'El carrito está vacío. Elige los dulces y pulsa Añadir.',chint:'El pedido se envía por WhatsApp. La entrega y el pago se acuerdan en la conversación.',nowa:'Los pedidos por WhatsApp aún no están disponibles.',msg:'¡Hola! Me gustaría pedir:',andmore:'y más',menu:'Menú'},
-en:{tag:'HOMEMADE SWEETS',nav1:'Home',nav2:'About',nav3:'Products',nav4:'Contact',s1p:'Handmade every day',s2p:'Made with love, in small batches',s3h:'FLAVORS',see:'See flavors',pick:'Choose',abH:'OUR\nSTORY',ab1:'Lary Cakes was born in a small kitchen with a big passion: handmade chocolate in small batches.',ab2:'Filled sweets made with real ingredients, slowly and with plenty of chocolate.',more:'Read more',prod:'Products',add:'Add',added:'Added ✓',note:'Sample brand.',nwH:'SUBSCRIBE',nwP:'Leave your email to hear about new flavors before anyone else.',send:'Send',ok:'Thanks! You will get our news.',bad:'Please enter a valid email.',err:'Could not send. Please try again later.',ph:'you@email.com',fo1:'Follow us',fo2:'Phones',fo3:'Email',fo4:'Address',copy:'Terms and conditions · Privacy',empty:'Nothing available right now.',cart:'Cart',promo:'{q} for {p}',promoC:'Deal',fN:'Your name *',fP:'Your phone *',fO:'Notes (optional): address, delivery day…',need:'Please enter your name and phone to send the order.',cartT:'Your order',total:'Total',order:'Order on WhatsApp',cempty:'Your cart is empty. Pick some sweets and press Add.',chint:'Your order is sent on WhatsApp. Delivery and payment are arranged in the chat.',nowa:'WhatsApp orders are not available yet.',msg:'Hi! I would like to order:',andmore:'and more',menu:'Menu'}};
+pt:{tag:'DOCES ARTESANAIS',nav1:'Início',nav2:'Nós',nav3:'Produtos',nav4:'Contato',s1p:'Feitas à mão, todos os dias',s2p:'Feito com carinho, em pequenos lotes',s3h:'SABORES',see:'Ver sabores',pick:'Escolher',abH:'NOSSA\nHISTÓRIA',ab1:'A Lary Cakes nasceu de uma cozinha pequena e de uma paixão grande: chocolate feito à mão, em lotes curtos.',ab2:'Doces recheados com ingredientes de verdade, feitos com calma e muito chocolate.',more:'Ver mais',prod:'Produtos',add:'Adicionar',added:'Adicionado ✓',note:'Marca de exemplo.',nwH:'ASSINE',nwP:'Deixe seu e-mail para saber das novidades antes de todo mundo.',send:'Enviar',ok:'Obrigado! Você vai receber nossas novidades.',bad:'Digite um e-mail válido.',err:'Não foi possível enviar. Tente mais tarde.',ph:'seu@email.com',fo1:'Siga a gente',fo2:'Telefones',fo3:'E-mail',fo4:'Endereço',copy:'Termos e condições · Privacidade',empty:'Nenhum doce disponível no momento.',cart:'Carrinho',promo:'{q} por {p}',promoC:'Promoção',fN:'O seu nome *',fP:'O seu telefone *',fO:'Observações (opcional): morada, dia de entrega…',need:'Escreva o seu nome e telefone para enviar o pedido.',left:'Falta{s} {n} para {t}',promoOn:'🎉 Promoção ativada: {t}!',view:'Ver pedido',cartT:'O seu pedido',total:'Total',order:'Encomendar pelo WhatsApp',cempty:'O carrinho está vazio. Escolha os doces e clique em Adicionar.',chint:'O pedido é enviado por WhatsApp. A entrega e o pagamento combinam-se na conversa.',nowa:'As encomendas por WhatsApp ainda não estão disponíveis.',msg:'Olá! Gostaria de encomendar:',andmore:'e mais',menu:'Menu'},
+es:{tag:'DULCES ARTESANALES',nav1:'Inicio',nav2:'Nosotros',nav3:'Productos',nav4:'Contacto',s1p:'Hechas a mano, cada día',s2p:'Hecho con cariño, en lotes pequeños',s3h:'SABORES',see:'Ver sabores',pick:'Elegir',abH:'NUESTRA\nHISTORIA',ab1:'Lary Cakes nació en una cocina pequeña con una gran pasión: chocolate hecho a mano, en lotes cortos.',ab2:'Dulces rellenos con ingredientes de verdad, hechos con calma y mucho chocolate.',more:'Ver más',prod:'Productos',add:'Añadir',added:'Añadido ✓',note:'Marca de ejemplo.',nwH:'SUSCRÍBETE',nwP:'Déjanos tu correo para enterarte de las novedades antes que nadie.',send:'Enviar',ok:'¡Gracias! Recibirás nuestras novedades.',bad:'Escribe un correo válido.',err:'No se pudo enviar. Inténtalo más tarde.',ph:'tu@correo.com',fo1:'Síguenos',fo2:'Teléfonos',fo3:'Correo',fo4:'Dirección',copy:'Términos y condiciones · Privacidad',empty:'No hay dulces disponibles en este momento.',cart:'Carrito',promo:'{q} por {p}',promoC:'Oferta',fN:'Tu nombre *',fP:'Tu teléfono *',fO:'Observaciones (opcional): dirección, día de entrega…',need:'Escribe tu nombre y teléfono para enviar el pedido.',left:'Te falta{s} {n} para {t}',promoOn:'🎉 ¡Oferta activada: {t}!',view:'Ver pedido',cartT:'Tu pedido',total:'Total',order:'Pedir por WhatsApp',cempty:'El carrito está vacío. Elige los dulces y pulsa Añadir.',chint:'El pedido se envía por WhatsApp. La entrega y el pago se acuerdan en la conversación.',nowa:'Los pedidos por WhatsApp aún no están disponibles.',msg:'¡Hola! Me gustaría pedir:',andmore:'y más',menu:'Menú'},
+en:{tag:'HOMEMADE SWEETS',nav1:'Home',nav2:'About',nav3:'Products',nav4:'Contact',s1p:'Handmade every day',s2p:'Made with love, in small batches',s3h:'FLAVORS',see:'See flavors',pick:'Choose',abH:'OUR\nSTORY',ab1:'Lary Cakes was born in a small kitchen with a big passion: handmade chocolate in small batches.',ab2:'Filled sweets made with real ingredients, slowly and with plenty of chocolate.',more:'Read more',prod:'Products',add:'Add',added:'Added ✓',note:'Sample brand.',nwH:'SUBSCRIBE',nwP:'Leave your email to hear about new flavors before anyone else.',send:'Send',ok:'Thanks! You will get our news.',bad:'Please enter a valid email.',err:'Could not send. Please try again later.',ph:'you@email.com',fo1:'Follow us',fo2:'Phones',fo3:'Email',fo4:'Address',copy:'Terms and conditions · Privacy',empty:'Nothing available right now.',cart:'Cart',promo:'{q} for {p}',promoC:'Deal',fN:'Your name *',fP:'Your phone *',fO:'Notes (optional): address, delivery day…',need:'Please enter your name and phone to send the order.',left:'{n} more for {t}',promoOn:'🎉 Deal unlocked: {t}!',view:'View order',cartT:'Your order',total:'Total',order:'Order on WhatsApp',cempty:'Your cart is empty. Pick some sweets and press Add.',chint:'Your order is sent on WhatsApp. Delivery and payment are arranged in the chat.',nowa:'WhatsApp orders are not available yet.',msg:'Hi! I would like to order:',andmore:'and more',menu:'Menu'}};
 
 // Cores dos desenhos
 const S={
@@ -438,9 +466,9 @@ function render(){
   $('menub').setAttribute('aria-label',L.menu);$('cT').textContent=L.cartT;$('lN').textContent=L.fN;$('lP').textContent=L.fP;$('lO').textContent=L.fO;if($('cErr').textContent)$('cErr').textContent=L.need;$('cTotL').textContent=L.total;$('cWa').textContent=L.order;drawCart();$('em').placeholder=L.ph;$('cart').setAttribute('aria-label',L.cart);
   document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   const cs=visCats();
-  $('produtos').innerHTML=cs.length?cs.map((c,ci)=>`<section class="prod ${ci%2?'b':'t'}" id="cat-${esc(c.id)}"><div class="head rv"><div><span class="rule"></span><small>${esc(L.prod)}</small><h2>${esc(tx(c.n).toUpperCase())}</h2>${c.promo?`<span class="promo">${esc(L.promoC)}: ${esc(promoTxt(c.promo))}</span>`:''}</div><p>${esc(tx(c.d))}</p></div>
-    <div class="flav">${c.items.filter(i=>i.on).map((it,i)=>`<article class="fc rv" style="transition-delay:${(i%6*.08).toFixed(2)}s">${draw(c.shape,it.s)}<h3>${esc(tx(it.n))}</h3><p>${esc(tx(it.d))}</p><span class="price">${money(it.price)}</span><button class="btn ${ci%2?'bd':'by'} add" data-k="${esc(c.id+'/'+it.id)}">${esc(L.add)}</button></article>`).join('')}</div></section>`).join('')
-    :`<section class="prod t"><p class="empty">${esc(L.empty)}</p></section>`;
+  $('produtos').innerHTML=(cs.length>1?`<nav class="chips" id="chips">${cs.map(c=>`<a href="#cat-${esc(c.id)}" data-c="${esc(c.id)}">${esc(tx(c.n))}</a>`).join('')}</nav>`:'')+(cs.length?cs.map((c,ci)=>`<section class="prod ${ci%2?'b':'t'}" id="cat-${esc(c.id)}"><div class="head rv"><div><span class="rule"></span><small>${esc(L.prod)}</small><h2>${esc(tx(c.n).toUpperCase())}</h2>${c.promo?`<span class="promo">${esc(L.promoC)}: ${esc(promoTxt(c.promo))}</span>`:''}</div><p>${esc(tx(c.d))}</p></div>
+    <div class="flav">${c.items.filter(i=>i.on).map((it,i)=>`<article class="fc rv" style="transition-delay:${(i%6*.08).toFixed(2)}s"><span class="shine"></span>${draw(c.shape,it.s)}<h3>${esc(tx(it.n))}</h3><p>${esc(tx(it.d))}</p><span class="price">${money(it.price)}</span><button class="btn ${ci%2?'bd':'by'} add" data-k="${esc(c.id+'/'+it.id)}">${esc(L.add)}</button></article>`).join('')}</div></section>`).join('')
+    :`<section class="prod t"><p class="empty">${esc(L.empty)}</p></section>`);
   document.querySelectorAll('#produtos .rv').forEach(el=>io.observe(el));
   slides();
   const c=CFG.contact;$('ph1').textContent=c.p1;$('ph2').textContent=c.p2;$('cem').textContent=c.email;$('cad').textContent=c.addr;
@@ -460,14 +488,17 @@ const hd=$('hd'),links=[...document.querySelectorAll('nav a[href^="#"]:not(#navA
 const onScroll=()=>{hd.classList.toggle('solid',scrollY>40);
   if(!reduce){const p=-about.getBoundingClientRect().top;shs.forEach(s=>s.style.setProperty('--p',p))}
   let cur='inicio';for(const id of ['nos','produtos','contato'])if($(id).getBoundingClientRect().top<innerHeight*.4)cur=id;
-  links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))};
+  links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));
+  $('prog').style.transform=`scaleX(${Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))})`;
+  const ch=$('chips');if(ch){let act=null;for(const a of ch.children){const s=$('cat-'+a.dataset.c);if(s&&s.getBoundingClientRect().top<innerHeight*.45)act=a}
+    for(const a of ch.children){const on=a===act;if(on&&!a.classList.contains('on'))a.scrollIntoView({inline:'center',block:'nearest'});a.classList.toggle('on',on)}}};
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 
 // Mensagem do pedido: sempre em espanhol (site em ES) ou português (PT e EN)
 const MSG={pt:{hi:'Olá! Gostaria de fazer um pedido:',tot:'Total',promo:'Promoção',per:'{q} por {p}',name:'Nome',phone:'Telefone',note:'Observações',loc:'pt-PT'},
  es:{hi:'¡Hola! Me gustaría hacer un pedido:',tot:'Total',promo:'Oferta',per:'{q} por {p}',name:'Nombre',phone:'Teléfono',note:'Observaciones',loc:'es-ES'}};
 // Carrinho → pedido por WhatsApp
-let cart={},order={lines:[],discs:[],tot:0,num:''};try{cart=JSON.parse(localStorage.getItem('cc-cart')||'{}')||{}}catch(_){cart={}}
+let lastNb={},drawn=false,cart={},order={lines:[],discs:[],tot:0,num:''};try{cart=JSON.parse(localStorage.getItem('cc-cart')||'{}')||{}}catch(_){cart={}}
 const saveCart=()=>{try{localStorage.setItem('cc-cart',JSON.stringify(cart))}catch(_){}};
 function findItem(k){const [ci,ii]=k.split('/');const c=CFG.cats.find(x=>x.id===ci&&x.on),it=c?.items.find(x=>x.id===ii&&x.on);return it?{c,it}:null}
 function drawCart(){
@@ -480,11 +511,17 @@ function drawCart(){
   $('cnt').textContent=count;
   $('clist').innerHTML=lines.length?lines.map(({k,q,f})=>`<div class="cl"><b>${esc(tx(f.it.n))}</b><div class="qty"><button data-q="-1" data-k="${esc(k)}" aria-label="−">−</button><span>${q}</span><button data-q="1" data-k="${esc(k)}" aria-label="+">+</button></div><small>${esc(tx(f.c.n))} · ${money(f.it.price)}</small></div>`).join('')+discs.map(x=>`<div class="cl" style="color:#1f7a3a"><b>${esc(L.promoC)} ${esc(tx(x.c.n))}: ${esc(promoTxt(x.c.promo))}${x.nb>1?' ×'+x.nb:''}</b><span style="font-weight:700;white-space:nowrap">−${money(x.d)}</span></div>`).join(''):`<p class="cempty">${esc(L.cempty)}</p>`;
   $('cTot').textContent=money(tot);
+  // Quanto falta para a promoção
+  const ph=CFG.cats.filter(c=>c.promo).map(c=>{const n=lines.filter(l=>l.f.c===c).reduce((a,l)=>a+l.q,0);if(!n)return'';const r=n%c.promo.q;
+    const nb=Math.floor(n/c.promo.q);if(nb>(lastNb[c.id]||0)&&drawn)toast(L.promoOn.replace('{t}',tx(c.n)+' '+promoTxt(c.promo)));lastNb[c.id]=nb;
+    if(!r)return'';const m=c.promo.q-r;return`<div class="phint">${esc(L.left.replace('{s}',m>1&&lang!=='en'?'m':'').replace('{n}',m).replace('{t}',tx(c.n)+' '+promoTxt(c.promo)))}<div class="pbar"><i style="width:${r/c.promo.q*100}%"></i></div></div>`}).join('');
+  if(lines.length)$('clist').insertAdjacentHTML('beforeend',ph);
+  $('fN').textContent=count;$('fT').textContent=`${L.view} · ${money(tot)}`;$('fcart').classList.toggle('show',count>0&&!$('cartp').classList.contains('open'));drawn=true;
   order={lines,discs,tot,num:(CFG.brand.wa||CFG.contact.p1||'').replace(/\D/g,'')};
   updWa();
   saveCart();
 }
-$('produtos').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;const k=b.dataset.k;cart[k]=(cart[k]||0)+1;drawCart();cnt.classList.add('pop');setTimeout(()=>cnt.classList.remove('pop'),300);b.textContent=T[lang].added;setTimeout(()=>b.textContent=T[lang].add,1200)});
+$('produtos').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;const k=b.dataset.k;cart[k]=(cart[k]||0)+1;fly(b);burst(b);drawCart();cnt.classList.add('pop');setTimeout(()=>cnt.classList.remove('pop'),300);b.textContent=T[lang].added;setTimeout(()=>b.textContent=T[lang].add,1200)});
 const cnt=$('cnt');
 $('clist').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.k;cart[k]=(cart[k]||0)+Number(b.dataset.q);if(cart[k]<=0)delete cart[k];drawCart()});
 // Dados do cliente (lembrados neste navegador)
@@ -509,7 +546,8 @@ $('cF').addEventListener('input',e=>{e.target.classList.remove('bad');$('cErr').
 $('cF').addEventListener('submit',e=>e.preventDefault());
 $('cWa').addEventListener('click',e=>{const c=client(),bn=!validN(c.n),bp=!validP(c.p);
   if(bn||bp){e.preventDefault();$('oN').classList.toggle('bad',bn);$('oP').classList.toggle('bad',bp);$('cErr').textContent=T[lang].need;(bn?$('oN'):$('oP')).focus()}});
-const openCart=()=>{drawCart();$('cartp').classList.add('open');$('cX').focus()},closeCart=()=>{$('cartp').classList.remove('open');$('cart').focus()};
+const openCart=()=>{$('cartp').classList.add('open');drawCart();$('cX').focus()},closeCart=()=>{$('cartp').classList.remove('open');drawCart();$('cart').focus()};
+$('fcart').onclick=openCart;
 $('cart').onclick=openCart;$('cX').onclick=closeCart;$('cartp').addEventListener('click',e=>{if(e.target.id==='cartp')closeCart()});
 // Menu no telemóvel
 const nav=document.querySelector('header nav');
@@ -519,6 +557,30 @@ nav.addEventListener('click',e=>{if(e.target.closest('a')&&nav.classList.contain
 // Newsletter
 $('nf').addEventListener('submit',async e=>{e.preventDefault();const v=$('em').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){$('ok').textContent=T[lang].bad;return}
   try{const r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:v,lang})});$('ok').textContent=r.ok?T[lang].ok:r.status===400?T[lang].bad:T[lang].err;if(r.ok)$('em').value=''}catch(_){$('ok').textContent=T[lang].err}});
+
+// ---------- Efeitos ----------
+const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches,finePtr=matchMedia('(pointer: fine)').matches;
+let tt;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2600);if(motion)confetti(innerWidth/2,90,26)}
+const COLS=['#f6cd5f','#e8465f','#fbf3ea','#8a5a3c','#b9d86a','#5a2e17'];
+function confetti(x,y,n){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='bit';d.style.background=COLS[i%COLS.length];d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);
+  const a=Math.random()*Math.PI*2,v=60+Math.random()*120;d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+80}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove()}}
+function burst(b){if(!motion)return;const r=b.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,14)}
+function fly(b){if(!motion)return;const svg=b.closest('.fc')?.querySelector('svg');if(!svg)return;const s=svg.getBoundingClientRect(),
+  tg=($('fcart').classList.contains('show')?$('fcart'):$('cart')).getBoundingClientRect(),el=document.createElement('div');
+  el.className='fly';el.innerHTML=svg.outerHTML;el.style.left=s.left+s.width/2-45+'px';el.style.top=s.top+s.height/2-45+'px';document.body.appendChild(el);
+  const dx=tg.left+tg.width/2-(s.left+s.width/2),dy=tg.top+tg.height/2-(s.top+s.height/2);
+  el.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:`translate(${dx*.5}px,${dy*.5-120}px) scale(.8) rotate(-180deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.15) rotate(-360deg)`,opacity:.6}],{duration:800,easing:'cubic-bezier(.5,0,.6,1)'}).onfinish=()=>{el.remove();$('fcart').animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:300})}}
+// Granulado a cair no banner
+if(motion){$('rain').innerHTML=[...Array(26)].map((_,i)=>`<i style="left:${(i*37)%100}%;background:${COLS[i%COLS.length]};animation-duration:${6+(i*7)%9}s;animation-delay:-${(i*13)%15}s;transform:rotate(${i*40}deg)"></i>`).join('')}
+// Cartões inclinam em 3D e trufas do banner seguem o rato
+if(motion&&finePtr){
+  $('produtos').addEventListener('pointermove',e=>{const c=e.target.closest('.fc');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    c.style.transform=`perspective(700px) rotateY(${(x-.5)*14}deg) rotateX(${(.5-y)*14}deg) translateY(-6px)`;c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')});
+  $('produtos').addEventListener('pointerout',e=>{const c=e.target.closest('.fc');if(c&&!c.contains(e.relatedTarget))c.style.transform=''});
+  const hero=$('inicio'),fls=[...hero.querySelectorAll('.fl')];
+  hero.addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;fls.forEach((f,i)=>{f.style.translate=`${x*(20+i*14)}px ${y*(20+i*14)}px`});
+    const art=hero.querySelector('.sl.on .art svg');if(art)art.style.transform=`translate(${x*-24}px,${y*-18}px) rotate(${x*8}deg)`});
+}
 
 render();go(0);
 
