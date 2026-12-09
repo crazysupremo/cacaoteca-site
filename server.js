@@ -1,4 +1,4 @@
-// Servidor da Cacaoteca: entrega o site e guarda os dados no Turso.
+// Servidor da Lary Cakes: entrega o site e guarda os dados no Turso.
 // As chaves ficam só nas variáveis de ambiente (Render), nunca no GitHub.
 import http from 'node:http';
 import crypto from 'node:crypto';
@@ -77,7 +77,7 @@ function validate(d) {
     cats.push({ id: sid(k.id, 'c' + ci), shape: SHAPES.includes(k.shape) ? k.shape : 'truffle', on: k.on !== false, n: t3(k.n), d: t3(k.d), promo, items });
   }
   const b = d.brand && typeof d.brand === 'object' ? d.brand : {};
-  const brand = { name: str(b.name, 40).trim() || 'Cacaoteca', tag: t3(b.tag, 80), about1: t3(b.about1, 600), about2: t3(b.about2, 600), wa: str(b.wa, 30).replace(/[^\d+]/g, '').slice(0, 20) };
+  const brand = { name: str(b.name, 40).trim() || 'Lary Cakes', tag: t3(b.tag, 80), about1: t3(b.about1, 600), about2: t3(b.about2, 600), wa: str(b.wa, 30).replace(/[^\d+]/g, '').slice(0, 20) };
   return { v: 2, brand, contact: { p1: str(c.p1), p2: str(c.p2), email: str(c.email), addr: str(c.addr), ig, fb }, cats };
 }
 
@@ -199,4 +199,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log('Cacaoteca a correr na porta ' + PORT));
+server.listen(PORT, () => console.log('Lary Cakes a correr na porta ' + PORT));
