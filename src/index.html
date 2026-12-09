@@ -41,10 +41,10 @@ a{color:inherit}
 header{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:18px;padding:12px max(5vw,16px);transition:background .3s,box-shadow .3s}
 header.solid{background:#2a160ef2;box-shadow:0 6px 20px #0005;backdrop-filter:blur(6px)}
 .logo{font:400 30px/1 Pacifico,cursive;text-decoration:none;color:var(--milk);white-space:nowrap}.logo small{display:block;font:600 9px Poppins;letter-spacing:.08em;margin-top:6px;opacity:.8}
-nav{display:flex;gap:4px;margin-inline:auto;flex-wrap:wrap}
-nav a{font-weight:600;font-size:13px;text-decoration:none;padding:10px 12px;position:relative}
-nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;background:var(--yel);transform:scaleX(0);transition:transform .3s}
-nav a:hover::after,nav a.on::after{transform:none}nav a.on{color:var(--yel)}
+#hd nav{display:flex;gap:4px;margin-inline:auto;flex-wrap:wrap}
+#hd nav a{font-weight:600;font-size:13px;text-decoration:none;padding:10px 12px;position:relative}
+#hd nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;background:var(--yel);transform:scaleX(0);transition:transform .3s}
+#hd nav a:hover::after,#hd nav a.on::after{transform:none}#hd nav a.on{color:var(--yel)}
 .langs{display:flex;border:1px solid #ffffff40;border-radius:22px;overflow:hidden}
 .langs button{background:none;border:0;color:var(--milk);font:600 12px Poppins;min-width:40px;height:36px;cursor:pointer}
 .langs button.on{background:var(--yel);color:var(--choc)}
@@ -55,7 +55,7 @@ nav a:hover::after,nav a.on::after{transform:none}nav a.on{color:var(--yel)}
 .admb.show{display:inline-flex;align-items:center}
 .menub{display:none;background:none;border:0;color:var(--milk);width:44px;height:44px;cursor:pointer;font-size:24px;line-height:1}
 @media(max-width:820px){.menub{display:grid;place-items:center}.logo{margin-right:auto}.admb.show{display:none}
- nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:#2a160ef7;padding:8px max(5vw,16px) 16px;box-shadow:0 12px 24px #0006}nav.open{display:flex}nav a{font-size:16px;padding:12px}nav a::after{display:none}}
+ #hd nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:#2a160ef7;padding:8px max(5vw,16px) 16px;box-shadow:0 12px 24px #0006}#hd nav.open{display:flex}#hd nav a{font-size:16px;padding:12px}#hd nav a::after{display:none}}
 @media(max-width:440px){header{gap:6px}.logo small{display:none}.logo{font-size:24px}.langs button{min-width:32px}}
 </style>
 <header id="hd">
@@ -484,7 +484,7 @@ document.addEventListener('keydown',e=>{if($('adm').classList.contains('open')){
 const pos=[[2,8,130,-20],[14,40,90,30],[4,70,110,60],[20,78,70,-40],[24,16,60,15],[78,6,120,40],[88,36,100,-30],[70,60,80,80],[86,72,130,10],[66,24,60,-60]];
 $('shards').innerHTML=pos.map(([x,y,s,r],k)=>`<svg class="sh" viewBox="0 0 100 100" style="--x:${x}%;--y:${y}%;--s:${s}px;--r:${r}deg;--k:${(k%3+1)*.15*(k%2?1:-1)}"><use href="#shard"/></svg>`).join('');
 const about=$('nos'),shs=[...document.querySelectorAll('.sh')],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const hd=$('hd'),links=[...document.querySelectorAll('nav a[href^="#"]:not(#navAdm)')];
+const hd=$('hd'),links=[...document.querySelectorAll('#hd nav a[href^="#"]:not(#navAdm)')];
 const onScroll=()=>{hd.classList.toggle('solid',scrollY>40);
   if(!reduce){const p=-about.getBoundingClientRect().top;shs.forEach(s=>s.style.setProperty('--p',p))}
   let cur='inicio';for(const id of ['nos','produtos','contato'])if($(id).getBoundingClientRect().top<innerHeight*.4)cur=id;
@@ -550,7 +550,7 @@ const openCart=()=>{$('cartp').classList.add('open');drawCart();$('cX').focus()}
 $('fcart').onclick=openCart;
 $('cart').onclick=openCart;$('cX').onclick=closeCart;$('cartp').addEventListener('click',e=>{if(e.target.id==='cartp')closeCart()});
 // Menu no telemóvel
-const nav=document.querySelector('header nav');
+const nav=document.querySelector('#hd nav');
 $('menub').onclick=()=>{const o=nav.classList.toggle('open');$('menub').setAttribute('aria-expanded',o);$('menub').textContent=o?'✕':'☰'};
 nav.addEventListener('click',e=>{if(e.target.closest('a')&&nav.classList.contains('open'))$('menub').click()});
 
@@ -679,7 +679,7 @@ $('aLogin').addEventListener('submit',async e=>{e.preventDefault();
 $('aPwF').addEventListener('submit',async e=>{e.preventDefault();
   try{const r=await api('/api/password',{method:'POST',body:JSON.stringify({current:$('aCur').value,next:$('aNew').value})});const j=await r.json().catch(()=>({}));
     if(r.status===401&&j.error==='Sessão expirada.')return expired();
-    st(r.ok?'Senha mudada.':(j.error||'Não foi possível mudar a senha.'));if(r.ok){$('aCur').value='';$('aNew').value=''}}
+    st(r.ok?'Senha mudada.':(j.error||'Não foi possível mudar a senha.'));if(r.ok){if(j.token)setTok(j.token);$('aCur').value='';$('aNew').value=''}}
   catch(_){st('Sem ligação ao servidor.')}});
 $('aOut').onclick=()=>{setTok('');showBody(false);loginMode();st('Saiu do painel.')};
 $('subCopy').onclick=async()=>{try{await navigator.clipboard.writeText(subs.map(x=>x.email).join(', '));st('E-mails copiados.')}catch(_){st('Não foi possível copiar.')}};
