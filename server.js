@@ -34,18 +34,28 @@ const scrypt = (pw, salt) => new Promise((ok, fail) => crypto.scrypt(String(pw),
 const sameBuf = (a, b) => a.length === b.length && crypto.timingSafeEqual(a, b);
 const adminCount = async () => Number((await db.execute('SELECT COUNT(*) AS n FROM admins')).rows[0].n);
 const sign = s => crypto.createHmac('sha256', SESSION_SECRET).update(s).digest('base64url');
-const makeToken = email => { const p = Buffer.from(JSON.stringify({ e: email, x: Date.now() + 12 * 3600e3 })).toString('base64url'); return p + '.' + sign(p); };
-function validToken(req) {
+// A sessão fica ligada à senha atual: mudar a senha ou remover a conta termina as sessões antigas.
+const pwTag = hash => sha('pw:' + hash).toString('hex').slice(0, 16);
+const makeToken = (email, hash) => { const p = Buffer.from(JSON.stringify({ e: email, h: pwTag(hash), x: Date.now() + 12 * 3600e3 })).toString('base64url'); return p + '.' + sign(p); };
+async function validToken(req) {
   const t = (req.headers.authorization || '').replace(/^Bearer /, '');
   const [p, sig] = t.split('.');
   if (!p || !sig || !sameBuf(Buffer.from(sig), Buffer.from(sign(p)))) return null;
-  try { const o = JSON.parse(Buffer.from(p, 'base64url').toString()); return o.x > Date.now() ? o.e : null; } catch { return null; }
+  let o; try { o = JSON.parse(Buffer.from(p, 'base64url').toString()); } catch { return null; }
+  if (!(o.x > Date.now()) || typeof o.e !== 'string' || typeof o.h !== 'string') return null;
+  const row = (await db.execute({ sql: 'SELECT hash FROM admins WHERE email = ?', args: [o.e] })).rows[0];
+  return row && pwTag(row.hash) === o.h ? o.e : null;
 }
 // Limite de tentativas por IP
 const hits = new Map();
 function limited(req, key, max) {
-  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-  const k = key + ip, now = Date.now(), h = hits.get(k);
+  if (!req) return bump(key, max);
+  // O primeiro valor do X-Forwarded-For pode ser inventado por quem faz o pedido; o último é o que o proxy acrescentou.
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',').pop().trim();
+  return bump(key + ip, max);
+}
+function bump(k, max) {
+  const now = Date.now(), h = hits.get(k);
   if (!h || now - h.t > 60e3) { hits.set(k, { n: 1, t: now }); return false; }
   return ++h.n > max;
 }
@@ -114,7 +124,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { hasAdmin: (await adminCount()) > 0 });
     }
     if (m === 'POST' && p === '/api/register') {
-      if (limited(req, 'reg', 5)) return send(res, 429, { error: 'Muitas tentativas. Espere 1 minuto.' });
+      if (limited(req, 'reg', 5) || limited(null, 'reg-all', 20)) return send(res, 429, { error: 'Muitas tentativas. Espere 1 minuto.' });
       const { code, email, password } = await body(req);
       if (!sameBuf(sha(code), sha(SETUP_CODE))) return send(res, 401, { error: 'Código de convite errado.' });
       const e = str(email, 254).trim().toLowerCase();
@@ -125,28 +135,30 @@ const server = http.createServer(async (req, res) => {
       if (used.rows.length) return send(res, 403, { error: 'Este código de convite já foi usado. Peça um código novo.' });
       const exists = await db.execute({ sql: 'SELECT 1 FROM admins WHERE email = ?', args: [e] });
       if (exists.rows.length) return send(res, 403, { error: 'Já existe uma conta com este e-mail. Use "Entrar".' });
-      const salt = crypto.randomBytes(16).toString('hex');
-      await db.execute({ sql: 'INSERT INTO admins (email, salt, hash, created_at, code_hash) VALUES (?, ?, ?, ?, ?)', args: [e, salt, (await scrypt(password, salt)).toString('hex'), new Date().toISOString(), codeHash] });
-      return send(res, 200, { token: makeToken(e) });
+      const salt = crypto.randomBytes(16).toString('hex'), hash = (await scrypt(password, salt)).toString('hex');
+      await db.execute({ sql: 'INSERT INTO admins (email, salt, hash, created_at, code_hash) VALUES (?, ?, ?, ?, ?)', args: [e, salt, hash, new Date().toISOString(), codeHash] });
+      return send(res, 200, { token: makeToken(e, hash) });
     }
     if (m === 'POST' && p === '/api/login') {
       if (limited(req, 'login', 5)) return send(res, 429, { error: 'Muitas tentativas. Espere 1 minuto.' });
       const { email, password } = await body(req);
       const e = str(email, 254).trim().toLowerCase();
+      // Limite também por conta, para não se conseguir adivinhar a senha trocando de IP.
+      if (limited(null, 'login-acc:' + e, 10)) return send(res, 429, { error: 'Muitas tentativas. Espere 1 minuto.' });
       const r = await db.execute({ sql: 'SELECT salt, hash FROM admins WHERE email = ?', args: [e] });
       const row = r.rows[0];
       const got = await scrypt(password, row ? row.salt : 'x');
       const ok = row && sameBuf(got, Buffer.from(row.hash, 'hex'));
-      return ok ? send(res, 200, { token: makeToken(e) }) : send(res, 401, { error: 'E-mail ou senha errados.' });
+      return ok ? send(res, 200, { token: makeToken(e, row.hash) }) : send(res, 401, { error: 'E-mail ou senha errados.' });
     }
     if (m === 'GET' && p === '/api/admins') {
-      const who = validToken(req);
+      const who = (await validToken(req));
       if (!who) return send(res, 401, { error: 'Sessão expirada.' });
       const r = await db.execute('SELECT email, created_at FROM admins ORDER BY created_at');
       return send(res, 200, { me: who, list: r.rows.map(x => ({ email: x.email, created_at: x.created_at })) });
     }
     if (m === 'DELETE' && p === '/api/admins') {
-      const who = validToken(req);
+      const who = (await validToken(req));
       if (!who) return send(res, 401, { error: 'Sessão expirada.' });
       const e = str(url.searchParams.get('email'), 254).toLowerCase();
       if (e === who) return send(res, 400, { error: 'Não pode remover a sua própria conta.' });
@@ -154,19 +166,19 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true });
     }
     if (m === 'POST' && p === '/api/password') {
-      const who = validToken(req);
+      const who = (await validToken(req));
       if (!who) return send(res, 401, { error: 'Sessão expirada.' });
       if (limited(req, 'pw', 5)) return send(res, 429, { error: 'Muitas tentativas. Espere 1 minuto.' });
       const { current, next } = await body(req);
       const row = (await db.execute({ sql: 'SELECT salt, hash FROM admins WHERE email = ?', args: [who] })).rows[0];
       if (!row || !sameBuf(await scrypt(current, row.salt), Buffer.from(row.hash, 'hex'))) return send(res, 401, { error: 'A senha atual está errada.' });
       if (String(next || '').length < 8) return send(res, 400, { error: 'A senha nova precisa de pelo menos 8 caracteres.' });
-      const salt = crypto.randomBytes(16).toString('hex');
-      await db.execute({ sql: 'UPDATE admins SET salt = ?, hash = ? WHERE email = ?', args: [salt, (await scrypt(next, salt)).toString('hex'), who] });
-      return send(res, 200, { ok: true });
+      const salt = crypto.randomBytes(16).toString('hex'), hash = (await scrypt(next, salt)).toString('hex');
+      await db.execute({ sql: 'UPDATE admins SET salt = ?, hash = ? WHERE email = ?', args: [salt, hash, who] });
+      return send(res, 200, { ok: true, token: makeToken(who, hash) });
     }
     if (m === 'PUT' && p === '/api/config') {
-      if (!validToken(req)) return send(res, 401, { error: 'Sessão expirada.' });
+      if (!(await validToken(req))) return send(res, 401, { error: 'Sessão expirada.' });
       const clean = validate(await body(req));
       if (!clean) return send(res, 400, { error: 'Dados inválidos.' });
       await db.execute({
@@ -187,7 +199,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true });
     }
     if (m === 'GET' && p === '/api/subscribers') {
-      if (!validToken(req)) return send(res, 401, { error: 'Sessão expirada.' });
+      if (!(await validToken(req))) return send(res, 401, { error: 'Sessão expirada.' });
       const r = await db.execute('SELECT email, lang, created_at FROM subscribers ORDER BY created_at DESC');
       return send(res, 200, { list: r.rows.map(x => ({ email: x.email, lang: x.lang, created_at: x.created_at })) });
     }
