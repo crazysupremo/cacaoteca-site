@@ -1,4 +1,4 @@
-# Cacaoteca — site da chocolataria
+# Lary Cakes — site de doces artesanais
 
 Site em português, espanhol e inglês com trufas e bolos no pote.
 Os dados (preços, sabores, contactos, assinantes) ficam guardados no **Turso**.
