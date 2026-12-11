@@ -116,6 +116,11 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(page);
     }
+    if (m === 'GET' && /^\/photos\/(truffle|jar)-(maracuja|ninho|prestigio|amendoim|brigadeiro)\.webp$/.test(p)) {
+      const photo = await readFile(new URL('./public' + p, import.meta.url));
+      res.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=86400' });
+      return res.end(photo);
+    }
     if (m === 'GET' && p === '/api/config') {
       const r = await db.execute('SELECT data FROM config WHERE id = 1');
       return send(res, 200, { data: r.rows[0] ? JSON.parse(r.rows[0].data) : null });
