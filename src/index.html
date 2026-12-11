@@ -26,7 +26,7 @@ a{color:inherit}
 .float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-18px) rotate(6deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
-</head>
+<style>.food-photo{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:16px}.fc .food-photo{margin-bottom:8px;transition:transform .35s}.fc:hover .food-photo{transform:scale(1.025)}.sl .food-photo{border-radius:24px;box-shadow:0 20px 50px #0006}.pv .food-photo{width:84px;height:84px;border-radius:10px}.pv.sm .food-photo{width:64px;height:64px}.fly .food-photo{width:100%;height:100%}#abArt .food-photo,#ftArt .food-photo{border-radius:50%}.fl.float{display:none}@media(max-width:600px){.sl.on .art{opacity:1}.sl .food-photo{border-radius:18px}}</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
@@ -441,7 +441,7 @@ ${tops(f.k,f.tp,60,40,22)}
 <path d="M60 80l-10-7v14ZM60 80l10-7v14Z" fill="${f.cu[1]}"/><circle cx="60" cy="80" r="3" fill="${f.cu[0]}"/>
 <ellipse cx="44" cy="40" rx="9" ry="4" fill="#fff" opacity=".35" transform="rotate(-25 44 40)"/>${spk}</svg>`}
 const DRAW={truffle:truf,jar,panettone,bonbon,brownie,cupcake,cookie};
-const draw=(shape,s)=>(DRAW[shape]||truf)(S[s]||S.brigadeiro);
+const draw=(shape,s)=>['truffle','jar'].includes(shape)&&['maracuja','ninho','prestigio','amendoim','brigadeiro'].includes(s)?`<img class="food-photo" src="/photos/${shape}-${s}.webp" alt="" width="380" height="380" decoding="async">`:(DRAW[shape]||truf)(S[s]||S.brigadeiro);
 
 // ---------- Site ----------
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
@@ -565,7 +565,7 @@ const COLS=['#f6cd5f','#e8465f','#fbf3ea','#8a5a3c','#b9d86a','#5a2e17'];
 function confetti(x,y,n){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='bit';d.style.background=COLS[i%COLS.length];d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);
   const a=Math.random()*Math.PI*2,v=60+Math.random()*120;d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+80}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove()}}
 function burst(b){if(!motion)return;const r=b.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,14)}
-function fly(b){if(!motion)return;const svg=b.closest('.fc')?.querySelector('svg');if(!svg)return;const s=svg.getBoundingClientRect(),
+function fly(b){if(!motion)return;const svg=b.closest('.fc')?.querySelector('img.food-photo,svg');if(!svg)return;const s=svg.getBoundingClientRect(),
   tg=($('fcart').classList.contains('show')?$('fcart'):$('cart')).getBoundingClientRect(),el=document.createElement('div');
   el.className='fly';el.innerHTML=svg.outerHTML;el.style.left=s.left+s.width/2-45+'px';el.style.top=s.top+s.height/2-45+'px';document.body.appendChild(el);
   const dx=tg.left+tg.width/2-(s.left+s.width/2),dy=tg.top+tg.height/2-(s.top+s.height/2);
@@ -579,7 +579,7 @@ if(motion&&finePtr){
   $('produtos').addEventListener('pointerout',e=>{const c=e.target.closest('.fc');if(c&&!c.contains(e.relatedTarget))c.style.transform=''});
   const hero=$('inicio'),fls=[...hero.querySelectorAll('.fl')];
   hero.addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;fls.forEach((f,i)=>{f.style.translate=`${x*(20+i*14)}px ${y*(20+i*14)}px`});
-    const art=hero.querySelector('.sl.on .art svg');if(art)art.style.transform=`translate(${x*-24}px,${y*-18}px) rotate(${x*8}deg)`});
+    const art=hero.querySelector('.sl.on .art :is(img,svg)');if(art)art.style.transform=`translate(${x*-24}px,${y*-18}px) rotate(${x*8}deg)`});
 }
 
 render();go(0);
