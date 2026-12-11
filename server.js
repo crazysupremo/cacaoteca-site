@@ -2,7 +2,7 @@
 // As chaves ficam só nas variáveis de ambiente (Render), nunca no GitHub.
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { createClient } from '@libsql/client';
 
 const { TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, SETUP_CODE, SESSION_SECRET } = process.env;
@@ -27,6 +27,8 @@ await db.batch([
 try { await db.execute('ALTER TABLE admins ADD COLUMN code_hash TEXT'); } catch { /* a coluna já existe */ }
 
 const page = await readFile(new URL('./public/index.html', import.meta.url));
+// Só se entregam as fotos que existem na pasta public/photos (nomes simples, sem caminhos)
+const PHOTOS = new Set((await readdir(new URL('./public/photos/', import.meta.url)).catch(() => [])).filter(f => /^[a-z]+-[a-z]+\.webp$/.test(f)));
 
 // ---------- Segurança ----------
 const sha = s => crypto.createHash('sha256').update(String(s)).digest();
@@ -116,8 +118,8 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(page);
     }
-    if (m === 'GET' && /^\/photos\/(truffle|jar)-(maracuja|ninho|prestigio|amendoim|brigadeiro)\.webp$/.test(p)) {
-      const photo = await readFile(new URL('./public' + p, import.meta.url));
+    if (m === 'GET' && p.startsWith('/photos/') && PHOTOS.has(p.slice(8))) {
+      const photo = await readFile(new URL('./public/photos/' + p.slice(8), import.meta.url));
       res.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=86400' });
       return res.end(photo);
     }
